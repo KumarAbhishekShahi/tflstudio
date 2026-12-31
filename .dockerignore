@@ -1,0 +1,14 @@
+.git
+.gitignore
+docker-compose.yml
+DOCKER.md
+*.log
+*.zip
+.env
+config.php
+data/*
+!data/.gitkeep
+!data/.htaccess
+tfl-gate.config.php
+**/tfl-gate.config.php
+node_modules

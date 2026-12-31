@@ -1,0 +1,3 @@
+# docker file -> where the container needs it (copied only if missing)
+config.php /var/www/html/config.php
+tfl-gate.config.php /var/www/html/tfl-gate.config.php

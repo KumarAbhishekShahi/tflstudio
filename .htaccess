@@ -1,0 +1,38 @@
+# Leap Discovery Studio
+Options -Indexes
+DirectoryIndex index.php
+<FilesMatch "^(config\.php|.*\.sqlite.*)$">
+  Require all denied
+</FilesMatch>
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Strict-Transport-Security "max-age=15552000" env=HTTPS
+</IfModule>
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # Skip the redirect if we are already on HTTPS (direct TLS)
+  RewriteCond %{HTTPS} on [OR]
+  # Skip if a reverse-proxy (Nginx, Cloudflare, cPanel, etc.) already confirmed HTTPS
+  RewriteCond %{HTTP:X-Forwarded-Proto} https [OR]
+  # Never redirect on localhost
+  RewriteCond %{HTTP_HOST} ^localhost
+  RewriteRule ^ - [L]
+
+  # All other plain-HTTP requests → redirect to HTTPS
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+</IfModule>
+
+# ---- Access gate (tfl-gate.php) ----
+<FilesMatch "^tfl-gate\.config\.php$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+<IfModule mod_alias.c>
+  RedirectMatch 404 ^/_gate_data(/|$)
+</IfModule>

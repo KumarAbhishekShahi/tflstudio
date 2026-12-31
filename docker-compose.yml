@@ -1,0 +1,57 @@
+# Local test stack for Leap Discovery Studio (studio).
+# Start:  docker compose up --build      Stop: docker compose down      Wipe data: docker compose down -v
+# Then open http://localhost:8114  (emails: http://localhost:9014)
+# Every value here is for local testing only; none of them are used on the live server.
+name: tflstudio
+
+services:
+  web:
+    build: .
+    ports:
+      - "${WEB_PORT:-8114}:80"
+    environment:
+      APP_URL: http://localhost:${WEB_PORT:-8114}
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_NAME: app
+      DB_USER: app
+      DB_PASS: app
+      ADMIN_EMAIL: admin@example.com
+      ADMIN_PASSWORD: LocalTest-Pass-2026
+      TFL_GATE_ENABLED: "0"
+      TFL_GATE_USER: local
+      TFL_GATE_KEY: local-gate-key
+    volumes:
+      - secrets:/var/lib/app-secrets
+      # Live editing: uncomment to serve the files from this folder instead of the image copy.
+      # - ./:/var/www/html
+    depends_on:
+      db:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+
+  db:
+    image: mariadb:10.11
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    environment:
+      MARIADB_DATABASE: app
+      MARIADB_USER: app
+      MARIADB_PASSWORD: app
+      MARIADB_ROOT_PASSWORD: root
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    volumes:
+      - dbdata:/var/lib/mysql
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "${MAIL_UI_PORT:-9014}:8025"
+
+volumes:
+  secrets:
+  dbdata:

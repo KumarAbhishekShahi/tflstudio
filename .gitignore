@@ -1,0 +1,23 @@
+# Real settings, passwords and keys never belong in this repository (copy the *.example.php files).
+tfl-gate.config.php
+**/tfl-gate.config.php
+.tflgate_*/
+_gate_data/
+config.php
+data/*
+!data/.gitkeep
+!data/.htaccess
+
+# Server leftovers
+.installed
+*.log
+error_log
+*.zip
+.env
+*.bak
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
